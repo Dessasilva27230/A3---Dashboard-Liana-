@@ -1,0 +1,87 @@
+import { Calendar } from "lucide-react";
+
+type Props = {
+  months: string[];
+  value: [number, number];
+  onChange: (next: [number, number]) => void;
+};
+
+export function MonthRangeFilter({ months, value, onChange }: Props) {
+  const [start, end] = value;
+
+  const setStart = (s: number) => onChange([s, Math.max(s, end)]);
+  const setEnd = (e: number) => onChange([Math.min(start, e), e]);
+
+  const presets: { label: string; range: [number, number] }[] = [
+    { label: "Ano completo", range: [0, months.length - 1] },
+    { label: "1º semestre", range: [0, Math.min(5, months.length - 1)] },
+    { label: "2º semestre", range: [Math.min(6, months.length - 1), months.length - 1] },
+    { label: "Últimos 3 meses", range: [Math.max(0, months.length - 3), months.length - 1] },
+  ];
+
+  const selectClass =
+    "h-9 rounded-lg border border-border bg-background px-3 text-sm font-medium text-foreground outline-none transition-colors focus:border-ring focus:ring-2 focus:ring-ring/30";
+
+  return (
+    <div
+      className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4"
+      style={{ boxShadow: "var(--shadow-card)" }}
+    >
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <Calendar className="h-4 w-4" />
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            Período
+          </span>
+          <select
+            aria-label="Mês inicial"
+            className={selectClass}
+            value={start}
+            onChange={(e) => setStart(Number(e.target.value))}
+          >
+            {months.map((m, i) => (
+              <option key={m} value={i}>
+                {m}
+              </option>
+            ))}
+          </select>
+          <span className="text-sm text-muted-foreground">até</span>
+          <select
+            aria-label="Mês final"
+            className={selectClass}
+            value={end}
+            onChange={(e) => setEnd(Number(e.target.value))}
+          >
+            {months.map((m, i) => (
+              <option key={m} value={i} disabled={i < start}>
+                {m}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-1.5">
+        {presets.map((p) => {
+          const active = p.range[0] === start && p.range[1] === end;
+          return (
+            <button
+              key={p.label}
+              type="button"
+              onClick={() => onChange(p.range)}
+              className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
+                active
+                  ? "bg-primary text-primary-foreground"
+                  : "border border-border bg-background text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {p.label}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
